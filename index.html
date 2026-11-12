@@ -24,6 +24,48 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Dr. Ayesha Akter, Dent-O-Shine dental clinic" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Structured data for Google (local business details). Keep in sync with CONTACT in src/data/content.js. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Dentist",
+        "@id": "%SITE_URL%/#clinic",
+        "name": "Dent-O-Shine",
+        "alternateName": "Dent-O-Shine Advanced Multi Speciality Dental Care",
+        "description": "Advanced multi speciality dental care in Sector 11, Uttara, Dhaka. Braces, root canal, implants, whitening, scaling, oral surgery and more.",
+        "url": "%SITE_URL%/",
+        "image": "%SITE_URL%/og-image.jpg",
+        "logo": "%SITE_URL%/favicon.svg",
+        "telephone": "+8801863409867",
+        "email": "drayeshadentoshine92@gmail.com",
+        "priceRange": "৳৳",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "1st Floor, House 26, Sonargaon Janapath Road, Chowrasta, Sector 11",
+          "addressLocality": "Uttara, Dhaka",
+          "postalCode": "1230",
+          "addressCountry": "BD"
+        },
+        "geo": { "@type": "GeoCoordinates", "latitude": 23.8744793, "longitude": 90.3912521 },
+        "hasMap": "https://www.google.com/maps?q=23.8744793,90.3912521",
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+            "opens": "17:00",
+            "closes": "22:00"
+          }
+        ],
+        "medicalSpecialty": ["Dentistry", "Orthodontics", "OralAndMaxillofacialSurgery"],
+        "availableLanguage": ["en", "bn"],
+        "employee": {
+          "@type": "Person",
+          "name": "Dr. Ayesha Akter",
+          "jobTitle": "Dental Surgeon (BDS, PGT OMS)",
+          "alumniOf": ["University of Dhaka", "Dhaka Dental College"]
+        }
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
