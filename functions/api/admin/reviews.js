@@ -1,17 +1,14 @@
-// Clinic-only review moderation  →  /api/admin/reviews
-// Requires the ADMIN_PASSWORD secret (Pages project → Settings → Variables and Secrets).
+// Clinic-only review moderation  →  /api/admin/reviews   (needs an admin session, see login.js)
 //   GET                       → every review, including phone numbers
 //   POST { action, id }       → action: 'approve' | 'unpublish' | 'delete'
-import { db, isAdmin, json } from '../../../server/reviews.js';
+import { db, json } from '../../../server/reviews.js';
+import { hasSession, sameOrigin } from '../../../server/auth.js';
 
 export async function onRequest({ request, env }) {
   try {
-    if (!env.ADMIN_PASSWORD) return json({ error: 'not-configured' }, 503);
-    if (!(await isAdmin(request, env))) {
-      // Slow down password guessing
-      await new Promise((r) => setTimeout(r, 800));
-      return json({ error: 'unauthorized' }, 401);
-    }
+    if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'method' }, 405);
+    if (request.method === 'POST' && !sameOrigin(request)) return json({ error: 'forbidden' }, 403);
+    if (!(await hasSession(request, env))) return json({ error: 'unauthorized' }, 401);
     const DB = await db(env);
 
     if (request.method === 'GET') {
@@ -19,17 +16,17 @@ export async function onRequest({ request, env }) {
         `SELECT id, name, phone, rating, text, status, created_at AS createdAt
          FROM reviews ORDER BY created_at DESC`
       ).all();
-      return json(results, 200, { 'Cache-Control': 'no-store' });
+      return json(results);
     }
-    if (request.method !== 'POST') return json({ error: 'method' }, 405);
 
-    const { action, id } = await request.json();
+    const { action, id } = await request.json().catch(() => ({}));
+    if (typeof id !== 'string' || !id || id.length > 64) return json({ error: 'invalid' }, 400);
     const queries = {
       approve: [`UPDATE reviews SET status = 'approved', approved_at = ? WHERE id = ?`, new Date().toISOString(), id],
       unpublish: [`UPDATE reviews SET status = 'pending' WHERE id = ?`, id],
       delete: [`DELETE FROM reviews WHERE id = ?`, id],
     };
-    if (!queries[action]) return json({ error: 'action' }, 400);
+    if (!Object.hasOwn(queries, action)) return json({ error: 'action' }, 400);
     const [sql, ...args] = queries[action];
     const { meta } = await DB.prepare(sql).bind(...args).run();
     if (!meta.changes) return json({ error: 'not-found' }, 404);

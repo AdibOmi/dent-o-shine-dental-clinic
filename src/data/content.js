@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 //  All editable site content lives in this file.
-//  To use your own photos: drop them in /public/images/ and
-//  replace the URLs below with e.g. '/images/dr-ayesha.jpg'.
+//  Photos live in src/assets/ (see README). The hero and service
+//  pictures are still stock photos from Unsplash (images.unsplash.com).
 //  Clinic gallery photos: just drop them into src/assets/clinic/.
 // ─────────────────────────────────────────────────────────────
 
@@ -19,7 +19,12 @@ export const CONTACT = {
   phoneTel: '+8801863409867',
   whatsapp: '8801863409867',
   email: 'drayeshadentoshine92@gmail.com',
-  mapQuery: 'Sonargaon Janapath Road, Sector 11, Uttara, Dhaka 1230',
+  // Exact clinic pin for the map + directions. A street-address query alone lands on the
+  // middle of the road, so set these from Google Maps (right-click the clinic → copy the
+  // "lat, lng" numbers). When null, the map falls back to mapQuery below.
+  // From the clinic's Google Maps listing "House 26, Dent-o-shine, Chourasta" (place pin).
+  mapCoords: { lat: 23.8744793, lng: 90.3912521 },
+  mapQuery: 'House 26, Chourasta, 24 Sonargaon Janapath Rd, Dhaka 1230',
   // Consulting hours in 24h format (Asia/Dhaka). Used for the live "Open now" badge.
   openMinutes: 17 * 60, // 5:00 PM
   closeMinutes: 22 * 60, // 10:00 PM
@@ -32,7 +37,6 @@ export const whatsappLink = (text = '') =>
 export const IMAGES = {
   // Hero shows the clinic; the doctor appears in the About section
   // (and as a small avatar on the hero badge) so her photo isn't repeated large.
-  // TODO: a photo of the real Dent-O-Shine chamber works great here.
   // Full landscape frame (no crop) so CSS can aim at the chair on every screen size
   hero: `https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&w=1400&q=80`,
   doctor: doctorImg,
@@ -48,13 +52,12 @@ export const IMAGES = {
     crowns: u('1468493858157-0da44aaf1d13', 700),
     pediatric: u('1606265752439-1f18756aa5fc', 700),
   },
-  // "From our clinic" — loaded automatically from src/assets/clinic/ (see below).
-  gallery: [],
+  gallery: [], // "From our clinic", filled from src/assets/clinic/ below
 };
 
 // Every image dropped into src/assets/clinic/ appears in the gallery,
-// ordered by filename (01.jpg, 02.jpg, ...). Stock photos are shown until then.
-const clinicPhotos = Object.entries(
+// ordered by filename (01.jpg, 02.jpg, ...).
+IMAGES.gallery = Object.entries(
   import.meta.glob('../assets/clinic/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}', {
     eager: true,
     import: 'default',
@@ -62,17 +65,6 @@ const clinicPhotos = Object.entries(
 )
   .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
   .map(([, url]) => url);
-
-IMAGES.gallery = clinicPhotos.length
-  ? clinicPhotos
-  : [
-      u('1609840114035-3c981b782dfe', 1200),
-      u('1609207825181-52d3214556dd', 1200),
-      u('1598256989800-fe5f95da9787', 1200),
-      u('1606811971618-4486d14f3f99', 1200),
-      u('1600170311833-c2cf5280ce49', 1200),
-      u('1606811841689-23dfddce3e95', 1200),
-    ];
 
 // Real patient cases shown in "Results". Add more by adding entries here
 // (and a matching title/desc under results.cases in both languages).
@@ -164,6 +156,7 @@ const en = {
         phone: 'Please enter a valid Bangladeshi mobile number (01XXXXXXXXX).',
         rating: 'Please choose a star rating.',
         duplicate: 'A review has already been submitted with this number. Thank you!',
+        'too-many': 'Too many attempts. Please try again in an hour.',
         server: 'Something went wrong. Please try again, or message us on WhatsApp.',
       },
     },
@@ -272,6 +265,7 @@ const bn = {
         phone: 'সঠিক মোবাইল নম্বর দিন (০১XXXXXXXXX)।',
         rating: 'অনুগ্রহ করে স্টার রেটিং দিন।',
         duplicate: 'এই নম্বর দিয়ে ইতিমধ্যে একটি রিভিউ জমা হয়েছে। ধন্যবাদ!',
+        'too-many': 'অনেকবার চেষ্টা করা হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।',
         server: 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন, অথবা হোয়াটসঅ্যাপে মেসেজ দিন।',
       },
     },

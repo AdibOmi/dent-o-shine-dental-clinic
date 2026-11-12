@@ -3,30 +3,16 @@ import { Check, Eye, EyeOff, LogOut, Phone, RefreshCw, Trash2 } from 'lucide-rea
 import { Logo } from '../components/shared';
 import { Stars } from '../components/Testimonials';
 
-const KEY = 'dos-admin-pass';
-
-const readPass = () => {
-  try {
-    return sessionStorage.getItem(KEY) || '';
-  } catch {
-    return '';
-  }
-};
-const savePass = (p) => {
-  try {
-    p ? sessionStorage.setItem(KEY, p) : sessionStorage.removeItem(KEY);
-  } catch {
-    /* storage unavailable */
-  }
-};
-
 const fmtDate = (iso) =>
   new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'medium', timeStyle: 'short' });
 
-async function api(pass, options = {}) {
-  const res = await fetch('/api/admin/reviews', {
-    ...options,
-    headers: { Authorization: `Bearer ${pass}`, 'Content-Type': 'application/json' },
+/** Calls the admin API. The session lives in an HttpOnly cookie, so no password is kept in the browser. */
+async function api(path, body) {
+  const res = await fetch(`/api/admin/${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: 'same-origin',
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'server');
@@ -35,6 +21,8 @@ async function api(pass, options = {}) {
 
 const ERRORS = {
   unauthorized: 'Wrong password.',
+  expired: 'You were logged out after a period of inactivity. Please log in again.',
+  'too-many': 'Too many attempts. Please wait 15 minutes and try again.',
   'not-configured': 'ADMIN_PASSWORD is not set in the Cloudflare Pages project yet.',
   server: 'Could not reach the server. Check your internet and try again.',
 };
@@ -43,55 +31,82 @@ const RESET_ERRORS = {
   'wrong-recovery-key': 'That recovery key is not correct.',
   'weak-password': 'Use at least 8 characters for the new password.',
   'same-password': 'That is already your password. Go back and log in with it.',
+  'too-many': 'Too many attempts. Please wait an hour and try again.',
   'recovery-not-configured': 'ADMIN_RECOVERY_KEY is not set in the Cloudflare Pages project yet.',
 };
 
 export default function AdminApp() {
-  const [pass, setPass] = useState(readPass);
+  // null = checking for an existing session, false = logged out, array = logged in
   const [reviews, setReviews] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
 
-  const load = useCallback(async (p) => {
-    setError('');
+  const handleError = (e, loggedIn) => {
+    if (e.message === 'unauthorized' && loggedIn) {
+      setReviews(false);
+      setError(ERRORS.expired);
+    } else {
+      setError(ERRORS[e.message] || ERRORS.server);
+    }
+  };
+
+  const refresh = useCallback(async (loggedIn = true) => {
     setBusy('load');
     try {
-      setReviews(await api(p));
-      savePass(p);
-      setPass(p);
+      setReviews(await api('reviews'));
+      setError('');
     } catch (e) {
-      setError(ERRORS[e.message] || ERRORS.server);
-      if (e.message === 'unauthorized') {
-        savePass('');
-        setPass('');
+      if (loggedIn) handleError(e, true);
+      else {
+        setReviews(false);
+        if (e.message !== 'unauthorized') setError(ERRORS[e.message] || ERRORS.server);
       }
     }
     setBusy('');
   }, []);
 
+  // Resume an existing session (cookie) on page load
   useEffect(() => {
-    if (pass) load(pass);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    refresh(false);
+  }, [refresh]);
+
+  const login = async (password) => {
+    setError('');
+    setBusy('login');
+    try {
+      await api('login', { password });
+      setBusy('');
+      await refresh();
+    } catch (e) {
+      handleError(e, false);
+      setBusy('');
+    }
+  };
 
   const act = async (action, review) => {
     if (action === 'delete' && !window.confirm(`Delete the review from ${review.name}? This cannot be undone.`)) return;
     setBusy(review.id);
     try {
-      await api(pass, { method: 'POST', body: JSON.stringify({ action, id: review.id }) });
-      setReviews(await api(pass));
+      await api('reviews', { action, id: review.id });
+      setReviews(await api('reviews'));
     } catch (e) {
-      setError(ERRORS[e.message] || ERRORS.server);
+      handleError(e, true);
     }
     setBusy('');
   };
 
-  const logout = () => {
-    savePass('');
-    setPass('');
-    setReviews(null);
+  const logout = async () => {
+    try {
+      await api('logout', {});
+    } catch {
+      /* the cookie expires on its own anyway */
+    }
+    setError('');
+    setReviews(false);
   };
 
-  if (!reviews) return <Login onSubmit={load} error={error} busy={busy === 'load'} />;
+  if (reviews === null) return <div className="admin-login" aria-busy="true" />;
+  if (!reviews) return <Login onSubmit={login} error={error} busy={busy === 'login'} />;
 
   const pending = reviews.filter((r) => r.status !== 'approved');
   const approved = reviews.filter((r) => r.status === 'approved');
@@ -104,7 +119,7 @@ export default function AdminApp() {
           <strong>Patient reviews</strong>
         </div>
         <div className="admin-tools">
-          <button className="btn btn-light btn-sm" onClick={() => load(pass)} disabled={busy === 'load'}>
+          <button className="btn btn-light btn-sm" onClick={() => refresh()} disabled={busy === 'load'}>
             <RefreshCw size={16} /> Refresh
           </button>
           <button className="btn btn-light btn-sm" onClick={logout}>

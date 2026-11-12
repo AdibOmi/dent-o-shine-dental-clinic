@@ -1,0 +1,5 @@
+# Copy this file to .dev.vars for local testing with `npm run dev:full`.
+# .dev.vars is git-ignored. Use throwaway values here, never the live ones.
+# The live values are set in Cloudflare: Pages project → Settings → Variables and Secrets.
+ADMIN_PASSWORD=choose-a-local-test-password
+ADMIN_RECOVERY_KEY=choose-a-local-recovery-key

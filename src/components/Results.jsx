@@ -147,7 +147,7 @@ function Lightbox({ viewer, setViewer }) {
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.25 }}
             >
-              <img src={viewer.images[viewer.index]} alt="" />
+              <img src={viewer.images[viewer.index]} alt={viewer.captions?.[viewer.index] || `Dent-O-Shine clinic photo ${viewer.index + 1}`} />
               {viewer.captions && <figcaption>{viewer.captions[viewer.index]}</figcaption>}
             </motion.figure>
           </AnimatePresence>

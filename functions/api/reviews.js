@@ -2,6 +2,7 @@
 //   GET  → approved reviews (never phone numbers)
 //   POST → { name, phone, rating, text? } saved as "pending" until the clinic approves it
 import { cleanText, db, json, normalizePhone } from '../../server/reviews.js';
+import { rateLimit } from '../../server/auth.js';
 
 export async function onRequestGet({ env }) {
   try {
@@ -27,7 +28,18 @@ export async function onRequestPost({ request, env }) {
   }
 
   // Honeypot: real visitors never see or fill this field
-  if (body.company) return json({ ok: true });
+  if (!body || typeof body !== 'object' || body.company) return json({ ok: true });
+
+  try {
+    // 5 submissions per hour per visitor, and 200 per day in total (stops bots filling the database)
+    const limited =
+      (await rateLimit(request, env, 'review', 5, 60 * 60)) ||
+      (await rateLimit(request, env, 'review-all', 200, 24 * 60 * 60, { global: true }));
+    if (limited) return limited;
+  } catch (err) {
+    console.error('POST /api/reviews rate limit failed', err);
+    return json({ error: 'server' }, 500);
+  }
 
   const name = cleanText(body.name, 60).replace(/\n/g, ' ');
   const text = cleanText(body.text, 800);

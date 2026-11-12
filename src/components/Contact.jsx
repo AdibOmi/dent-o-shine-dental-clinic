@@ -8,7 +8,8 @@ export default function Contact() {
   const c = t.contact;
   const status = useOpenStatus();
   const { open } = status;
-  const q = encodeURIComponent(CONTACT.mapQuery);
+  const coords = CONTACT.mapCoords;
+  const q = coords ? `${coords.lat},${coords.lng}` : encodeURIComponent(CONTACT.mapQuery);
 
   const rows = [
     { icon: MapPin, label: c.addressLabel, value: c.address },
@@ -54,7 +55,7 @@ export default function Contact() {
           <Reveal x={30} y={0} className="map-card">
             <iframe
               title="Dent-O-Shine location"
-              src={`https://www.google.com/maps?q=${q}&output=embed`}
+              src={`https://www.google.com/maps?q=${q}&z=17&output=embed`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             />

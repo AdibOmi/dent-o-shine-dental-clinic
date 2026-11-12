@@ -10,3 +10,13 @@ Thumbs.db
 
 # Original, uncompressed photos (kept locally, not in git)
 photos-original/
+
+# Internal build guide (local only)
+Dent-O-Shine-Build-Guide.pdf
+
+# Local Cloudflare secrets for `npm run dev:full` (see .dev.vars.example)
+.dev.vars
+
+# Leftovers from the old Netlify setup
+.netlify/
+netlify/
