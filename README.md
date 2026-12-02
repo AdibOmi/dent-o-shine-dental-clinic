@@ -52,7 +52,7 @@ Set as **encrypted secrets** in the Pages project (Settings → Variables and Se
 |---|---|---|
 | `ADMIN_PASSWORD` | Secret | First admin password. Once a password is changed through **Forgot password?**, the new one (stored hashed in D1) replaces it. |
 | `ADMIN_RECOVERY_KEY` | Secret | Long random key (e.g. `openssl rand -hex 16`) kept by the clinic on paper. Lets them set a new admin password if they forget it. |
-| `SITE_URL` | Build variable (optional) | Public address, e.g. `https://dentoshine.com`. Used for link previews, the canonical link, `robots.txt` and `sitemap.xml`. Defaults to `https://dent-o-shine.pages.dev`. |
+| `SITE_URL` | Build variable (optional) | Public address, e.g. `https://dent-o-shine.com`. Used for link previews, the canonical link, `robots.txt` and `sitemap.xml`. Defaults to `https://dent-o-shine.com`. |
 | `DB` | D1 binding | The reviews database. |
 
 ## Updating content

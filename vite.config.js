@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Link-preview tags, the canonical link, robots.txt and sitemap.xml need the site's absolute address. When a custom domain is added,
-// set SITE_URL (e.g. https://dentoshine.com) under the Pages project's build variables.
-const siteUrl = (process.env.SITE_URL || 'https://dent-o-shine.pages.dev').replace(/\/$/, '');
+// Link-preview tags, the canonical link, robots.txt and sitemap.xml need the site's absolute address.
+// Defaults to the live domain; set SITE_URL under the Pages build variables to override.
+const siteUrl = (process.env.SITE_URL || 'https://dent-o-shine.com').replace(/\/$/, '');
 
 export default defineConfig({
   plugins: [
